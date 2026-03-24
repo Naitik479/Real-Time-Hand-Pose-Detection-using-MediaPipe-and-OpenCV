@@ -1,0 +1,44 @@
+import mediapipe as mp
+import cv2 as cv
+
+mp_drawing = mp.solutions.drawing_utils
+mp_holistic = mp.solutions.holistic
+
+capture = cv.VideoCapture(0) 
+with mp_holistic.Holistic(min_detection_confidence = 0.75 , min_tracking_confidence = 0.75) as holistic:
+
+    while capture.isOpened():
+        ret,frame = capture.read()
+        img = cv.cvtColor(frame, cv.COLOR_BGR2RGB)   # opencv gives BGR and mediapipe expext RBG
+        results = holistic.process(img)              # so now mediapipr gets the frame or img in RGB
+        img = cv.cvtColor(img, cv.COLOR_RGB2BGR)     # reconvert to BGR cause end me "cv.imshow("holistic" , frame)"ye dena h aur ye opencv h aur usko BGR chaiye
+
+        
+        # These 4 lines draw detected body parts (face, hands, pose) on your image
+        mp_drawing.draw_landmarks(img , results.face_landmarks, mp_holistic.FACEMESH_TESSELATION)
+        mp_drawing.draw_landmarks(img , results.right_hand_landmarks, mp_holistic.HAND_CONNECTIONS)
+        mp_drawing.draw_landmarks(img , results.left_hand_landmarks, mp_holistic.HAND_CONNECTIONS)
+        mp_drawing.draw_landmarks(img , results.pose_landmarks, mp_holistic.POSE_CONNECTIONS)
+
+        cv.namedWindow("holistic" , cv.WINDOW_NORMAL)
+        cv.imshow("holistic" , img)
+        
+        if cv.waitKey(20) & 0xFF==ord("q"):
+            break
+
+capture.release()
+cv.destroyAllWindows()
+
+
+
+# Term == Meaning
+# landmarks	== Points (x, y, z positions)
+# connections == Lines joining points
+# draw_landmarks() == Function to draw both
+# results == Stores all detected data
+
+
+
+
+
+
